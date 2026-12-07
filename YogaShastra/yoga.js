@@ -267,7 +267,7 @@
       { en: "4. Śaṅkha (Conch)", te: "4. శంఖము (శంఖనాదం)", file: "audio/04_sankha.mp3", vol: 0.65 },
       { en: "5. Vīṇā (Lute)", te: "5. వీణా (వీణ నాదం)", file: "audio/05_vina.ogg", vol: 0.70 },
       { en: "6. Tāla (Cymbals)", te: "6. తాళము (మంజీర తాళం)", file: "audio/06_tala.ogg", vol: 0.42 },
-      { en: "7. Veṇu (Flute)", te: "7. వేణువు (మురళీ గానం)", file: "audio/07_venu.ogg", vol: 0.65 },
+      { en: "7. Veṇu (Flute)", te: "7. వేణువు (మురళీ గానం)", file: "audio/07_venu.ogg", vol: 0.65, maxSec: 18 },
       { en: "8. Bherī (Kettle-drum)", te: "8. భేరీ (భేరీ నాదం)", file: "audio/08_bheri.wav", vol: 0.85 },
       { en: "9. Mṛdaṅga (Double-drum)", te: "9. మృదంగము (మృదంగ నాదం)", file: "audio/09_mrdanga.ogg", vol: 0.72, maxSec: 18 },
       { en: "10. Megha-garjana (Thunder)", te: "10. మేఘ గర్జన (ఉరుము నాదం)", file: "audio/10_megha_garjana.ogg", vol: 0.85 }
@@ -631,7 +631,9 @@
       const src = audioCtx.createBufferSource();
       src.buffer = buf;
       const gain = audioCtx.createGain();
-      gain.gain.value = gainVal;
+      const now = audioCtx.currentTime;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + 0.08);
       const comp = audioCtx.createDynamicsCompressor();
       comp.threshold.value = -14;
       comp.ratio.value = 6;
@@ -641,8 +643,7 @@
       src.onended = () => { if (curNadaSrc === src) { curNadaSrc = null; onDone(); } };
       curNadaSrc = src;
       if (item.maxSec && buf.duration > item.maxSec) {
-        const now = audioCtx.currentTime;
-        const fadeStart = Math.max(0, item.maxSec - 1.5);
+        const fadeStart = Math.max(0.1, item.maxSec - 1.5);
         gain.gain.setValueAtTime(gainVal, now + fadeStart);
         gain.gain.linearRampToValueAtTime(0.0001, now + item.maxSec);
         src.start(0, 0, item.maxSec);
